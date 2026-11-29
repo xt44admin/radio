@@ -1,39 +1,31 @@
-import asyncio, traceback
+import asyncio
 from fastapi import FastAPI, Response
 from fastapi.responses import StreamingResponse
 app = FastAPI()
 clients = set()
 task = None
-YOUTUBE_URL = "https://youtube.com/watch?v=3LWMFjRZQ6k"
+URL = "https://youtube.com/watch?v=3LWMFjRZQ6k"
 async def broadcast():
  global task
- print("STEP 1: broadcast started", flush=True)
+ p = await asyncio.create_subprocess_exec("yt-dlp", "--cookies", "/cookies.txt", "--no-cache-dir", "-f", "worst", "--downloader", "ffmpeg", "--downloader-args", "ffmpeg_o:-vn -c:a copy -f adts", "-o", "-", URL, stdout=asyncio.subprocess.PIPE)
  try:
-  cmd = ["yt-dlp", "--cookies", "/cookies.txt", "--no-check-certificate", "--no-cache-dir", "-f", "worst", "--downloader", "ffmpeg", "--downloader-args", "ffmpeg_o:-vn -c:a copy -f adts", "-o", "-", YOUTUBE_URL]
-  p = await asyncio.create_subprocess_exec(*cmd, stdout=asyncio.subprocess.PIPE)
-  print("STEP 2: yt-dlp started", flush=True)
   while clients:
    chunk = await p.stdout.read(2048)
-   if not chunk:
-    print("STEP 3: empty chunk, stream ended", flush=True)
-    break
+   if not chunk: break
    for q in list(clients):
-    if q.full():
-     try: q.get_nowait()
-     except asyncio.QueueEmpty: pass
+    if q.full(): q.get_nowait()
     q.put_nowait(chunk)
- except Exception:
-  print("ERROR IN BROADCAST:", traceback.format_exc(), flush=True)
  finally:
   try: p.kill()
-  except Exception: pass
+  except ProcessLookupError: pass
+  await p.wait()
   task = None
 @app.api_route("/", methods=["GET", "HEAD"])
 def home(): return {"listeners": len(clients)}
 @app.head("/{name}.aac")
-def head(name: str): return Response(media_type="audio/aac")
+def head(): return Response(media_type="audio/aac")
 @app.get("/{name}.aac")
-async def stream(name: str):
+async def stream():
  global task
  q = asyncio.Queue(maxsize=32)
  clients.add(q)
