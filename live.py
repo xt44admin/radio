@@ -7,7 +7,7 @@ task = None
 YOUTUBE_URL = "https://youtube.com/watch?v=3LWMFjRZQ6k"
 async def broadcast():
  global task
- p_url = await asyncio.create_subprocess_exec("yt-dlp", "--extractor-args", "youtube:player_client=android_vr", "--no-check-certificate", "--no-warnings", "--no-cache-dir", "-f", "233/91/bestaudio", "-g", YOUTUBE_URL, stdout=asyncio.subprocess.PIPE)
+ p_url = await asyncio.create_subprocess_exec("yt-dlp", "--cookies", "/etc/secrets/cookies.txt", "--extractor-args", "youtube:player_client=android_vr", "--no-check-certificate", "--no-warnings", "--no-cache-dir", "-f", "233", "-g", YOUTUBE_URL, stdout=asyncio.subprocess.PIPE)
  url_bytes, _ = await p_url.communicate()
  stream_url = url_bytes.decode().strip().splitlines()[0] if url_bytes else ""
  if not stream_url:
