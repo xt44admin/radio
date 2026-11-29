@@ -8,14 +8,8 @@ YOUTUBE_URL = "https://youtube.com/watch?v=3LWMFjRZQ6k"
 async def broadcast():
  global task
  shutil.copy("/etc/secrets/cookies.txt", "/tmp/cookies.txt")
- p_url = await asyncio.create_subprocess_exec("yt-dlp", "--cookies", "/tmp/cookies.txt", "--extractor-args", "youtube:player_client=tv,web", "--no-check-certificate", "--no-warnings", "--no-cache-dir", "-f", "worstaudio", "-g", YOUTUBE_URL, stdout=asyncio.subprocess.PIPE)
- url_bytes, _ = await p_url.communicate()
- stream_url = url_bytes.decode().strip().splitlines()[0] if url_bytes else ""
- if not stream_url:
-  task = None
-  return
- cmd = ["ffmpeg", "-fflags", "nobuffer", "-flags", "low_delay", "-i", stream_url, "-vn", "-c:a", "copy", "-f", "adts", "pipe:1"]
- p = await asyncio.create_subprocess_exec(*cmd, stdout=asyncio.subprocess.PIPE)
+ cmd = f'yt-dlp --cookies /tmp/cookies.txt --extractor-args "youtube:player_client=tv,web" --no-check-certificate --no-cache-dir -f "worstaudio" -o - "{YOUTUBE_URL}" | ffmpeg -fflags nobuffer -flags low_delay -i pipe:0 -vn -c:a copy -f adts pipe:1'
+ p = await asyncio.create_subprocess_shell(cmd, stdout=asyncio.subprocess.PIPE)
  try:
   while clients:
    chunk = await p.stdout.read(2048)
