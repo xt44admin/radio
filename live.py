@@ -9,7 +9,7 @@ async def broadcast():
  global task
  try:
   while clients:
-   p = await asyncio.create_subprocess_exec("yt-dlp", "--cookies", "/cookies.txt", "--no-cache-dir", "-f", "worst", "--downloader", "ffmpeg", "--downloader-args", "ffmpeg_i:-reconnect 1 -reconnect_streamed 1 -reconnect_delay_max 5 -rw_timeout 10000000 -analyzeduration 1000000 -probesize 32768 ffmpeg_o:-vn -c:a copy -f adts", "-o", "-", URL, stdout=asyncio.subprocess.PIPE)
+   p = await asyncio.create_subprocess_exec("yt-dlp", "--cookies", "/cookies.txt", "--no-cache-dir", "-f", "worst", "--downloader", "ffmpeg", "--downloader-args", "ffmpeg_o:-vn -c:a copy -f adts", "-o", "-", URL, stdout=asyncio.subprocess.PIPE)
    try:
     while clients:
      chunk = await p.stdout.read(2048)
