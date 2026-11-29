@@ -8,8 +8,8 @@ YOUTUBE_URL = "https://youtube.com/watch?v=3LWMFjRZQ6k"
 async def broadcast():
  global task
  shutil.copy("/etc/secrets/cookies.txt", "/tmp/cookies.txt")
- cmd = f'(yt-dlp --cookies /tmp/cookies.txt --extractor-args "youtube:player_client=tv,web" --no-check-certificate --no-cache-dir -f "worstaudio" -o - "{YOUTUBE_URL}" 2>/tmp/yt.log) | ffmpeg -fflags nobuffer -flags low_delay -i pipe:0 -vn -c:a copy -f adts pipe:1 2>/tmp/ff.log'
- p = await asyncio.create_subprocess_shell(cmd, stdout=asyncio.subprocess.PIPE)
+ cmd = ["yt-dlp", "--cookies", "/tmp/cookies.txt", "--extractor-args", "youtube:player_client=tv,web", "--no-check-certificate", "--no-cache-dir", "-f", "233/91/worstaudio[ext=m4a]/bestaudio", "--downloader", "ffmpeg", "--downloader-args", "ffmpeg_o:-vn -c:a copy -f adts", "-o", "-", YOUTUBE_URL]
+ p = await asyncio.create_subprocess_exec(*cmd, stdout=asyncio.subprocess.PIPE)
  try:
   while clients:
    chunk = await p.stdout.read(2048)
@@ -26,11 +26,6 @@ async def broadcast():
   task = None
 @app.api_route("/", methods=["GET", "HEAD"])
 def home(): return {"listeners": len(clients)}
-@app.get("/log")
-def logs():
- yt = open("/tmp/yt.log").read() if __import__("os").path.exists("/tmp/yt.log") else "no yt.log"
- ff = open("/tmp/ff.log").read() if __import__("os").path.exists("/tmp/ff.log") else "no ff.log"
- return Response(f"=== YT-DLP ===\n{yt}\n=== FFMPEG ===\n{ff}", media_type="text/plain")
 @app.head("/{name}.aac")
 def head(name: str): return Response(media_type="audio/aac")
 @app.get("/{name}.aac")
