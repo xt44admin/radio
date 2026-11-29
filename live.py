@@ -23,9 +23,9 @@ async def broadcast():
 @app.api_route("/", methods=["GET", "HEAD"])
 def home(): return {"listeners": len(clients)}
 @app.head("/{name}.aac")
-def head(): return Response(media_type="audio/aac")
+def head(name: str): return Response(media_type="audio/aac")
 @app.get("/{name}.aac")
-async def stream():
+async def stream(name: str):
  global task
  q = asyncio.Queue(maxsize=32)
  clients.add(q)
