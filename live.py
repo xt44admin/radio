@@ -8,7 +8,7 @@ YOUTUBE_URL = "https://youtube.com/watch?v=3LWMFjRZQ6k"
 async def broadcast():
  global task
  shutil.copy("/etc/secrets/cookies.txt", "/tmp/cookies.txt")
- cmd = f'(yt-dlp --cookies /tmp/cookies.txt --extractor-args "youtube:player_client=tv,web" --no-check-certificate --no-cache-dir -f "worstaudio[ext=m4a]/bestaudio" -o - "{YOUTUBE_URL}" 2>/tmp/yt.log) | ffmpeg -fflags nobuffer -flags low_delay -i pipe:0 -vn -c:a copy -f adts pipe:1'
+ cmd = f'(yt-dlp --cookies /tmp/cookies.txt --extractor-args "youtube:player_client=tv,web" --no-check-certificate --no-cache-dir -f "worstaudio" -o - "{YOUTUBE_URL}" 2>/tmp/yt.log) | ffmpeg -fflags nobuffer -flags low_delay -i pipe:0 -vn -c:a copy -f adts pipe:1'
  p = await asyncio.create_subprocess_shell(cmd, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE)
  async def log_err():
   while True:
