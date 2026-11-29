@@ -7,8 +7,14 @@ task = None
 YOUTUBE_URL = "https://youtube.com/watch?v=3LWMFjRZQ6k"
 async def broadcast():
  global task
- cmd = f"yt-dlp -f 233 -o - {YOUTUBE_URL} | ffmpeg -fflags nobuffer -flags low_delay -i pipe:0 -vn -c:a copy -f adts pipe:1"
- p = await asyncio.create_subprocess_shell(cmd, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.DEVNULL)
+ p_url = await asyncio.create_subprocess_exec("yt-dlp", "-f", "233", "-g", YOUTUBE_URL, stdout=asyncio.subprocess.PIPE)
+ url_bytes, _ = await p_url.communicate()
+ stream_url = url_bytes.decode().strip().splitlines()[0] if url_bytes else ""
+ if not stream_url:
+  task = None
+  return
+ cmd = ["ffmpeg", "-fflags", "nobuffer", "-flags", "low_delay", "-i", stream_url, "-vn", "-c:a", "copy", "-f", "adts", "pipe:1"]
+ p = await asyncio.create_subprocess_exec(*cmd, stdout=asyncio.subprocess.PIPE)
  try:
   while clients:
    chunk = await p.stdout.read(2048)
