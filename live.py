@@ -9,7 +9,7 @@ async def broadcast():
  global task
  print("STEP 1: broadcast started", flush=True)
  try:
-  cmd = ["yt-dlp", "--cookies", "/cookies.txt", "--extractor-args", "youtube:player_client=tv,web", "--no-check-certificate", "--no-cache-dir", "-f", "233", "--downloader", "ffmpeg", "--downloader-args", "ffmpeg_o:-vn -c:a copy -f adts", "-o", "-", YOUTUBE_URL]
+  cmd = ["yt-dlp", "--cookies", "/cookies.txt", "--no-check-certificate", "--no-cache-dir", "-f", "worstaudio", "--downloader", "ffmpeg", "--downloader-args", "ffmpeg_o:-vn -c:a copy -f adts", "-o", "-", YOUTUBE_URL]
   p = await asyncio.create_subprocess_exec(*cmd, stdout=asyncio.subprocess.PIPE)
   print("STEP 2: yt-dlp started", flush=True)
   while clients:
