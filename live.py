@@ -7,18 +7,22 @@ task = None
 URL = "https://youtube.com/watch?v=3LWMFjRZQ6k"
 async def broadcast():
  global task
- p = await asyncio.create_subprocess_exec("yt-dlp", "--cookies", "/cookies.txt", "--no-cache-dir", "-f", "worst", "--downloader", "ffmpeg", "--downloader-args", "ffmpeg_o:-vn -c:a copy -f adts", "-o", "-", URL, stdout=asyncio.subprocess.PIPE)
  try:
   while clients:
-   chunk = await p.stdout.read(2048)
-   if not chunk: break
-   for q in list(clients):
-    if q.full(): q.get_nowait()
-    q.put_nowait(chunk)
+   p = await asyncio.create_subprocess_exec("yt-dlp", "--cookies", "/cookies.txt", "--no-cache-dir", "-f", "worst", "--downloader", "ffmpeg", "--downloader-args", "ffmpeg_o:-vn -c:a copy -f adts", "-o", "-", URL, stdout=asyncio.subprocess.PIPE)
+   try:
+    while clients:
+     chunk = await p.stdout.read(2048)
+     if not chunk: break
+     for q in list(clients):
+      if q.full(): q.get_nowait()
+      q.put_nowait(chunk)
+   finally:
+    try: p.kill()
+    except ProcessLookupError: pass
+    await p.wait()
+   if clients: await asyncio.sleep(2)
  finally:
-  try: p.kill()
-  except ProcessLookupError: pass
-  await p.wait()
   task = None
 @app.api_route("/", methods=["GET", "HEAD"])
 def home(): return {"listeners": len(clients)}
