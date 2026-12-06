@@ -23,12 +23,10 @@ $streamUrl = 'http://79.111.14.76:8002/beatdown';
 while (!connection_aborted()) {
 $ch = curl_init($streamUrl);
 curl_setopt_array($ch, [
+CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_0,
 CURLOPT_FOLLOWLOCATION => true,
 CURLOPT_BUFFERSIZE => 8192,
-CURLOPT_CONNECTTIMEOUT => 10,
 CURLOPT_TIMEOUT => 0,
-CURLOPT_LOW_SPEED_LIMIT => 1024,
-CURLOPT_LOW_SPEED_TIME => 10,
 CURLOPT_WRITEFUNCTION => function ($ch, $data) {
 if (connection_aborted()) {
 return 0;
