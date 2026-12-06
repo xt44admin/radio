@@ -7,8 +7,7 @@ $topic = 'https://' . 'ntfy.sh/radio-ips-839201x';
 // if (!str_contains($recent, "$ip (")) {
 $code = @trim(file_get_contents('http://' . 'ipinfo.io/' . $ip . '/country', false, stream_context_create(['http' => ['timeout' => 2]])));
 $country = $code ? (Locale::getDisplayRegion("-$code", 'en') ?: $code) : 'Unknown';
-$time = date('Y-m-d H:i:s');
-@file_get_contents($topic, false, stream_context_create(['http' => ['method' => 'POST', 'content' => "[$time] $ip ($country)", 'timeout' => 1]]));
+@file_get_contents($topic, false, stream_context_create(['http' => ['method' => 'POST', 'content' => "$ip ($country)", 'timeout' => 1]]));
 // }
 header('Content-Type: audio/aac');
 header('Cache-Control: no-cache');
