@@ -9,7 +9,7 @@ $topic = 'https://' . 'ntfy.sh/radio-ips-839201x';
 $code = @trim(file_get_contents('http://' . 'ipinfo.io/' . $ip . '/country', false, stream_context_create(['http' => ['timeout' => 2]])));
 $country = $code ? (Locale::getDisplayRegion("-$code", 'en') ?: $code) : 'Unknown';
 @file_get_contents($topic, false, stream_context_create(['http' => ['method' => 'POST', 'content' => "$ip ($country) | $ua", 'timeout' => 1]]));
-}
+//}
 header('Content-Type: audio/aac');
 header('Cache-Control: no-cache');
 if ($fp = @fopen('http://79.111.14.76:8002/beatdown', 'rb')) {
