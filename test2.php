@@ -7,7 +7,7 @@ $country = $_SERVER['HTTP_CF_IPCOUNTRY'] ?? @trim(file_get_contents("http://ip-a
 @file_put_contents('/tmp/ips.txt', date('Y-m-d H:i:s') . " - $ip ($country)\n", FILE_APPEND);
 header('Content-Type: audio/aac');
 header('Cache-Control: no-cache');
-if ($fp = @fopen('http://79.111.14', 'rb')) {
+if ($fp = @fopen('http://79.111.14.76:8002/beatdown', 'rb')) {
 stream_set_chunk_size($fp, 8192);
 fpassthru($fp);
 fclose($fp);
