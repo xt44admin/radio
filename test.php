@@ -14,7 +14,7 @@ $headers = [
 'Pragma: no-cache',
 'Expires: 0',
 'X-Accel-Buffering: no',
-'Connection: keep-alive',
+'Connection: close',
 ];
 foreach ($headers as $header) {
 header($header);
