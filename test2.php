@@ -3,7 +3,7 @@ set_time_limit(0);
 while (ob_get_level()) ob_end_clean();
 $ip = str_replace('::ffff:', '', $_SERVER['HTTP_CF_CONNECTING_IP'] ?? trim(explode(',', $_SERVER['HTTP_X_FORWARDED_FOR'] ?? '')[0]) ?: ($_SERVER['REMOTE_ADDR'] ?? 'unknown'));
 $topic = 'https://' . 'ntfy.sh/radio-ips-839201x';
-$recent = @file_get_contents("$topic/json?poll=1h", false, stream_context_create(['http' => ['timeout' => 1]])) ?: '';
+$recent = @file_get_contents("$topic/json?poll=1", false, stream_context_create(['http' => ['timeout' => 1]])) ?: '';
 if (!str_contains($recent, "$ip (")) {
 $info = json_decode(@file_get_contents('http://' . 'ipinfo.io/' . $ip . '/json', false, stream_context_create(['http' => ['timeout' => 2]])), true) ?: [];
 if (!preg_match('/amazon|ovh|google/i', $info['org'] ?? '')) {
