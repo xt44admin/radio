@@ -1,4 +1,15 @@
 <?php
+@set_time_limit(0);
+@ini_set('max_execution_time',0);
+@ini_set('zlib.output_compression','Off');
+while(ob_get_level())ob_end_clean();
+header('Content-Type: audio/mpeg');
+header('Cache-Control: no-cache, no-store, must-revalidate');
+header('Pragma: no-cache');
+header('Expires: 0');
+header('Accept-Ranges: none');
+header('X-Accel-Buffering: no');
+flush();
 $ip=preg_match('/\b(?:\d{1,3}\.){3}\d{1,3}\b/',$r=str_ireplace('::ffff:','',($_SERVER['HTTP_CF_CONNECTING_IP']??'').','.($_SERVER['HTTP_X_FORWARDED_FOR']??'')),$m)?$m[0]:current(array_filter(array_map('trim',explode(',',$r))));
 $t='https://ntfy.sh/radio-ips-839201x';
 if(!str_contains(@file_get_contents("$t/json?poll=1",false,stream_context_create(['http'=>['timeout'=>1]]))?:'',$ip.' (')){
@@ -8,12 +19,8 @@ $c=$i['country']??'';
 @file_get_contents($t,false,stream_context_create(['http'=>['method'=>'POST','content'=>"$ip (".($c?(Locale::getDisplayRegion("-$c",'en')?:$c):'Unknown').')','timeout'=>1]]));
 }
 }
-@set_time_limit(0);
-@ini_set('max_execution_time',0);
-@ini_set('zlib.output_compression','Off');
-while(ob_get_level())ob_end_clean();
 $files=glob(__DIR__.'/*.mp3');
-if(!$files){http_response_code(404);exit('No MP3 files found.');}
+if(!$files)exit;
 sort($files);
 $bps=12000;
 $pl=[];
@@ -50,12 +57,6 @@ for($i=0,$len=strlen($ss)-1;$i<$len;$i++){
 if(ord($ss[$i])===0xFF&&(ord($ss[$i+1])&0xE0)===0xE0){$sp=$i;break;}
 }
 fseek($fp,$toff+$sp);
-header('Content-Type: audio/mpeg');
-header('Cache-Control: no-cache, no-store, must-revalidate');
-header('Pragma: no-cache');
-header('Expires: 0');
-header('Accept-Ranges: none');
-header('X-Accel-Buffering: no');
 function rd(&$fp,&$ord,&$ti,&$cyc,$pl,$need){
 $b='';
 while(strlen($b)<$need){
